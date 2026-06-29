@@ -1,65 +1,80 @@
-import Image from "next/image";
+// import { posts } from "../../data/posts";importはローカルでの使用のため不要になって→で定義するconst [posts, setPosts] = useState([]);
+"use client";
+import classes from "@/app/_styles/Home.module.css";
+import Link from "next/link";
+// useEffect副作用を扱うフック 主にAPI通信、タイマー、イベント登録など
+import { useEffect, useState } from "react";
+import type { Post } from "./_types/types";
 
 export default function Home() {
+  // const [値, 更新関数] = useState(初期値);空の配列を入れる、API取得後posts = data.postsになる
+  const [posts, setPosts] = useState<Post[]>([]);
+  // loading用State 読み込み中かどうか管理
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    // API取得には時間がかかる、サーバーへ送信→待つ結果が返る なのでasyncが必要
+    const fetcher = async () => {
+      // trueのため読み込み中の画面になる、API取得開始
+      setLoading(true);
+      // API取得 fetchはAPIへリクエストを送る関数 awaitは通信完了まで待機
+      const res = await fetch(
+        "https://1hmfpsvto6.execute-api.ap-northeast-1.amazonaws.com/dev/posts",
+      );
+      // 返ってきたJSONをJSのオブジェクトに変換
+      const data = await res.json();
+      // 取得した記事一覧をstateに保存、API取得完了
+      setPosts(data.posts);
+      // falseのため読み込みが終了
+      setLoading(false);
+    };
+    // 実行
+    fetcher();
+    // 依存配列[]を空にすることで初回表示のみ実行となる、もし[posts]の場合postsが変わるたびに実行
+  }, []);
+  // loading trueの場合実行される
+  if (loading) return <div className={classes.postLoading}>読み込み中...</div>;
+  if (posts.length === 0) return <p>データが存在しません</p>;
+
+  // 全体の流れ  Home表示→useEffect実行→fetcher実行→loading=true→API通信→JSON変換 postsに保存→loading=false→再レンダリング→記事一覧表示
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div>
+      <ul className={classes.container}>
+        {posts.map((post) => {
+          return (
+            <li key={post.id} className={classes.list}>
+              {/*Link= HTMLのaタグ。to=""で飛ばすパスを設定するコンポーネント。 */}
+              <Link href={`/posts/${post.id}`} className={classes.link}>
+                <div className={classes.post}>
+                  <div className={classes.postContent}>
+                    <div className={classes.postInfo}>
+                      <div className={classes.postDate}>
+                        {/* new Dateは文字列や数値をDateオブジェクトに変換、toDateStringはyyyy/mm/ddに変換 */}
+                        {new Date(post.createdAt).toDateString()}
+                      </div>
+                      <div className={classes.postCategories}>
+                        {post.categories.map((category, id) => {
+                          return (
+                            <p key={id} className={classes.postCategory}>
+                              {category}
+                            </p>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    <p className={classes.postTitle}>{post.title}</p>
+                    <div
+                      className={classes.postBody}
+                      dangerouslySetInnerHTML={{ __html: post.content }}
+                    ></div>
+                  </div>
+                </div>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
