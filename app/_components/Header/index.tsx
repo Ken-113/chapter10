@@ -1,4 +1,4 @@
-import classes from "@/app/_styles/Header.module.css";
+import classes from "@/app/_components/Header/Header.module.css"
 import Link from "next/link";
 export const Header = () => {
   return (

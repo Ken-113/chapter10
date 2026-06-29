@@ -2,7 +2,7 @@
 "use client";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import classes from "@/app/_styles/Detail.module.css";
+import classes from "@/app/posts/[id]/Detail.module.css"
 import type { Post } from "../../_types/types";
 import Image from "next/image";
 

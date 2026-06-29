@@ -1,7 +1,7 @@
 "use client";
 // useFormを使える
 import { useForm } from "react-hook-form";
-import classes from "@/app/_styles/Contact.module.css";
+import classes from "@/app/contact/Contact.module.css"
 import type { ContactForm } from "@/app/_types/types";
 
 export default function Contact() {

@@ -1,6 +1,6 @@
 // import { posts } from "../../data/posts";importはローカルでの使用のため不要になって→で定義するconst [posts, setPosts] = useState([]);
 "use client";
-import classes from "@/app/_styles/Home.module.css";
+import classes from "@/app/Home.module.css"
 import Link from "next/link";
 // useEffect副作用を扱うフック 主にAPI通信、タイマー、イベント登録など
 import { useEffect, useState } from "react";
