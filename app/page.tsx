@@ -1,14 +1,15 @@
 // import { posts } from "../../data/posts";importはローカルでの使用のため不要になって→で定義するconst [posts, setPosts] = useState([]);
 "use client";
-import classes from "@/app/Home.module.css"
+import classes from "@/app/Home.module.css";
 import Link from "next/link";
 // useEffect副作用を扱うフック 主にAPI通信、タイマー、イベント登録など
 import { useEffect, useState } from "react";
-import type { Post } from "./_types/types";
+import type { MicroCmsPost } from "./_types/MicroCmsPost";
+
 
 export default function Home() {
   // const [値, 更新関数] = useState(初期値);空の配列を入れる、API取得後posts = data.postsになる
-  const [posts, setPosts] = useState<Post[]>([]);
+  const [posts, setPosts] = useState<MicroCmsPost[]>([]);
   // loading用State 読み込み中かどうか管理
   const [loading, setLoading] = useState(false);
 
@@ -18,13 +19,17 @@ export default function Home() {
       // trueのため読み込み中の画面になる、API取得開始
       setLoading(true);
       // API取得 fetchはAPIへリクエストを送る関数 awaitは通信完了まで待機
-      const res = await fetch(
-        "https://1hmfpsvto6.execute-api.ap-northeast-1.amazonaws.com/dev/posts",
-      );
+      const res = await fetch("https://h8zpfhhstq.microcms.io/api/v1/posts", {
+        headers: {
+          // env.localを作成してAPIキーをそこに置く
+          "X-MICROCMS-API-KEY": process.env.NEXT_PUBLIC_MICROCMS_API_KEY as string,
+        },
+      });
+ 
       // 返ってきたJSONをJSのオブジェクトに変換
-      const data = await res.json();
+      const { contents } = await res.json();
+      setPosts(contents);
       // 取得した記事一覧をstateに保存、API取得完了
-      setPosts(data.posts);
       // falseのため読み込みが終了
       setLoading(false);
     };
@@ -34,6 +39,7 @@ export default function Home() {
   }, []);
   // loading trueの場合実行される
   if (loading) return <div className={classes.postLoading}>読み込み中...</div>;
+
   if (posts.length === 0) return <p>データが存在しません</p>;
 
   // 全体の流れ  Home表示→useEffect実行→fetcher実行→loading=true→API通信→JSON変換 postsに保存→loading=false→再レンダリング→記事一覧表示
@@ -57,7 +63,7 @@ export default function Home() {
                         {post.categories.map((category, id) => {
                           return (
                             <p key={id} className={classes.postCategory}>
-                              {category}
+                              {category.name}
                             </p>
                           );
                         })}
