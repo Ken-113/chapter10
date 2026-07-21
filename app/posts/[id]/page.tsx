@@ -3,7 +3,7 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import classes from "@/app/posts/[id]/Detail.module.css";
-import type { MicroCmsPost } from "@/app/_types/MicroCmsPost";
+import type { Post } from "@/app/_types/MicroCmsPost";
 import Image from "next/image";
 
 export default function Detail() {
@@ -12,20 +12,15 @@ export default function Detail() {
   // Homeでは複数あるから配列[]Detailは記事が1件のためnull
   const [loading, setLoading] = useState(false);
 
-  const [post, setPost] = useState<MicroCmsPost | null>(null);
+  const [post, setPost] = useState< Post | null>(null);
   useEffect(() => {
     const fetcher = async () => {
       setLoading(true);
       const res = await fetch(
-        `https://h8zpfhhstq.microcms.io/api/v1/posts/${id}`, // microCMSのエンドポイント
-        {
-          headers: {
-            "X-MICROCMS-API-KEY": process.env.NEXT_PUBLIC_MICROCMS_API_KEY as string, // APIキーをセット
-          },
-        },
+        `/api/posts/${id}`, 
       );
-      const data = await res.json();
-      setPost(data); // dataをそのままセット
+      const { post } = await res.json();
+      setPost(post); // dataをそのままセット
       setLoading(false);
     };
 
@@ -47,7 +42,9 @@ export default function Detail() {
     <div className={classes.container}>
       <div className={classes.post}>
         <div className={classes.postImage}>
-          <Image width={800} height={400} alt="" src={post.thumbnail.url} />
+          {post.thumbnailUrl?.startsWith("http") && (
+            <Image width={800} height={400} alt="Thumbnail" src={post.thumbnailUrl} />
+          )}
         </div>
         <div className={classes.postContent}>
           <div className={classes.postInfo}>
@@ -55,10 +52,10 @@ export default function Detail() {
               {new Date(post.createdAt).toLocaleDateString()}
             </div>
             <div className={classes.postCategories}>
-              {post.categories.map((category, id) => {
+              {post.postCategories.map((postCategory) => {
                 return (
-                  <p key={id} className={classes.postCategory}>
-                    {category.name}
+                  <p key={postCategory.category.id} className={classes.postCategory}>
+                    {postCategory.category.name}
                   </p>
                 );
               })}
