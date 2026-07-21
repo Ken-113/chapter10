@@ -1,24 +1,23 @@
-
 // React.FCを使うために必要
-import React from 'react'
-import { CategoriesSelect } from './CategoriesSelect'
-import { Category } from '@/app/generated/prisma/client'
+import React from "react";
+import { CategoriesSelect } from "./CategoriesSelect";
+import { Category } from "@/app/generated/prisma/client";
 
 interface Props {
-  mode: 'new' | 'edit'
-  title: string
+  mode: "new" | "edit";
+  title: string;
   // タイトルを書き換える関数
-  setTitle: (title: string) => void
-  content: string
-  setContent: (content: string) => void
-  thumbnailUrl: string
-  setThumbnailUrl: (thumbnailUrl: string) => void
-  categories: Category[]
-  setCategories: (categories: Category[]) => void
+  setTitle: (title: string) => void;
+  content: string;
+  setContent: (content: string) => void;
+  thumbnailUrl: string;
+  setThumbnailUrl: (thumbnailUrl: string) => void;
+  categories: Category[];
+  setCategories: (categories: Category[]) => void;
   // 更新、作成ボタン押下時に呼ばれる
-  onSubmit: (e: React.FormEvent) => void
+  onSubmit: (e: React.FormEvent) => void;
   // 削除ボタン押下時に呼ばれる
-  onDelete?: () => void
+  onDelete?: () => void;
   // 入力ができるかどうか、trueの場合入力不可、falseの場合入力可能
   disabled: boolean;
 }
@@ -36,13 +35,13 @@ export const PostForm: React.FC<Props> = ({
   setCategories,
   onSubmit,
   onDelete,
-  disabled
+  disabled,
 }) => {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div>
         <label
-        // ラベルをクリックすると対応する入力欄にフォーカスが移動する 対応するidが必要
+          // ラベルをクリックすると対応する入力欄にフォーカスが移動する 対応するidが必要
           htmlFor="title"
           className="block text-sm font-medium text-gray-700"
         >
@@ -108,10 +107,10 @@ export const PostForm: React.FC<Props> = ({
         disabled={disabled}
       >
         {/* モデルがnewの場合は「作成」、editの場合は「更新」と表示される */}
-        {mode === 'new' ? '作成' : '更新'}
+        {mode === "new" ? "作成" : "更新"}
       </button>
       {/* editモードの場合のみ削除ボタンを表示 */}
-      {mode === 'edit' && (
+      {mode === "edit" && (
         <button
           type="button"
           className="py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 ml-2"
@@ -122,5 +121,5 @@ export const PostForm: React.FC<Props> = ({
         </button>
       )}
     </form>
-  )
-}
+  );
+};
