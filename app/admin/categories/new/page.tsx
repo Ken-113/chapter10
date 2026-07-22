@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import type { CreateCategoryRequestBody } from '@/app/api/admin/categories/route'
 import { CategoryForm } from '../_components/CategoryForm'
 
 export default function Page() {
@@ -17,12 +18,14 @@ export default function Page() {
       setIsSubmitting(true)
 
       // カテゴリーを作成します。
+      const body: CreateCategoryRequestBody = { name }
+
       const res = await fetch('/api/admin/categories', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify(body),
       })
 
       // レスポンスから作成したカテゴリーのIDを取得します。

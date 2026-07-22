@@ -1,53 +1,61 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { PostForm } from '../_components/PostForm'
-import { Category } from '@/app/generated/prisma/client'
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { PostForm } from "../_components/PostForm";
+import { Category } from "@/app/generated/prisma/client";
+import { CreatePostRequestBody } from "@/app/api/admin/posts/route";
 
 export default function Page() {
-  const [title, setTitle] = useState('')
-  const [content, setContent] = useState('')
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
   const [thumbnailUrl, setThumbnailUrl] = useState(
-    'https://placehold.jp/800x400.png',
-  ) // 画像URLは、一旦このURL固定でお願いします。後ほど画像アップロード処理を実装します。
-  const [categories, setCategories] = useState<Category[]>([])
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const router = useRouter()
+    "https://placehold.jp/800x400.png",
+  ); // 画像URLは、一旦このURL固定でお願いします。後ほど画像アップロード処理を実装します。
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
 
+  const body: CreatePostRequestBody = {
+    title,
+    content,
+    thumbnailUrl,
+    categories: categories.map((category) => ({
+      id: category.id,
+    })),
+  };
   const handleSubmit = async (e: React.FormEvent) => {
     // フォームのデフォルトの動作をキャンセルします。
-    e.preventDefault()
+    e.preventDefault();
 
     try {
-      setIsSubmitting(true)
+      setIsSubmitting(true);
 
       // 記事を作成します。
-      const res = await fetch('/api/admin/posts', {
-        method: 'POST',
+      const res = await fetch("/api/admin/posts", {
+        method: "POST",
         headers: {
-            // 送るデータはjsonの宣言
-          'Content-Type': 'application/json',
+          // 送るデータはjsonの宣言
+          "Content-Type": "application/json",
         },
         // json文字列に変換
-        body: JSON.stringify({ title, content, thumbnailUrl, categories }),
-      })
+        body: JSON.stringify(body),
+      });
 
       // レスポンスから作成した記事のIDを取得します。
-      const { id } = await res.json()
+      const { id } = await res.json();
 
       // 作成した記事の詳細ページに遷移します。
-      router.push(`/admin/posts/${id}`)
+      router.push(`/admin/posts/${id}`);
 
-      alert('記事を作成しました。')
+      alert("記事を作成しました。");
     } catch (error) {
-      console.error('記事の作成に失敗しました:', error)
-      alert('記事の作成に失敗しました。')
+      console.error("記事の作成に失敗しました:", error);
+      alert("記事の作成に失敗しました。");
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
-
-  }
+  };
 
   return (
     <div className="container mx-auto px-4">
@@ -69,5 +77,5 @@ export default function Page() {
         disabled={isSubmitting}
       />
     </div>
-  )
+  );
 }

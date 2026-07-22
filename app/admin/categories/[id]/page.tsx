@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
+import type { CategoryShowResponse, UpdateCategoryRequestBody } from '@/app/api/admin/categories/[id]/route'
 import { CategoryForm } from '../_components/CategoryForm'
 
 
@@ -10,6 +11,7 @@ export default function Page() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { id } = useParams()
   const router = useRouter()
+  
 
   const handleSubmit = async (e: React.FormEvent) => {
     // フォームのデフォルトの動作をキャンセルします。
@@ -19,12 +21,14 @@ export default function Page() {
       setIsSubmitting(true)
 
       // カテゴリーを更新します。
+      const body: UpdateCategoryRequestBody = { name }
+
       await fetch(`/api/admin/categories/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify(body),
       })
 
       alert('カテゴリーを更新しました。')
@@ -62,7 +66,7 @@ export default function Page() {
   useEffect(() => {
     const fetcher = async () => {
       const res = await fetch(`/api/admin/categories/${id}`)
-      const { category } = await res.json()
+      const { category }:CategoryShowResponse = await res.json()
       setName(category.name)
     }
 

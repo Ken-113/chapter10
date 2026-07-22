@@ -1,21 +1,31 @@
-'use client'
+"use client";
 
-import { Category } from '@/app/generated/prisma/client'
-import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { Category } from "@/app/generated/prisma/client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export default function Page() {
-  const [categories, setCategories] = useState<Category[]>([])
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetcher = async () => {
-      const res = await fetch('/api/admin/categories')
-      const { categories } = await res.json()
-      setCategories(categories)
-    }
+      try {
+        const res = await fetch("/api/admin/categories");
+        const { categories }: { categories: Category[] } = await res.json();
+        setCategories(categories);
+      } catch (error) {
+        console.error("カテゴリーの取得に失敗しました:", error);
+        alert("カテゴリーの取得に失敗しました。");
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    fetcher()
-  }, [])
+    fetcher();
+  }, []);
+
+  if (loading) return <div>読み込み中...</div>;
 
   return (
     <div className="">
@@ -34,9 +44,9 @@ export default function Page() {
                 <div className="text-xl font-bold">{category.name}</div>
               </div>
             </Link>
-          )
+          );
         })}
       </div>
     </div>
-  )
+  );
 }

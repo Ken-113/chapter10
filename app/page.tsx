@@ -4,7 +4,8 @@ import classes from "@/app/Home.module.css";
 import Link from "next/link";
 // useEffect副作用を扱うフック 主にAPI通信、タイマー、イベント登録など
 import { useEffect, useState } from "react";
-import type { Post } from "./_types/MicroCmsPost";
+import { Post } from "./_types/Posts";
+
 
 export default function Home() {
   // const [値, 更新関数] = useState(初期値);空の配列を入れる、API取得後posts = data.postsになる
